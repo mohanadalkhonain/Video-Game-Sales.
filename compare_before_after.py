@@ -1,11 +1,11 @@
 import pandas as pd
 
-from src.analysis import CLEANED_DATA_PATH, RAW_DATA_PATH, REGIONS, GenreSummary, RegionalComparison
+from src.analysis import load_analysis_data, CLEANED_DATA_PATH, RAW_DATA_PATH, REGIONS, GenreSummary, RegionalComparison
 
 
 def main():
-    before = pd.read_csv(RAW_DATA_PATH)
-    after = pd.read_csv(CLEANED_DATA_PATH, dtype={"Year": "Int64"})
+    before = load_analysis_data(RAW_DATA_PATH)
+    after = load_analysis_data(CLEANED_DATA_PATH)
 
     print("=== Rows ===")
     print(f"before: {len(before)}  after: {len(after)}  removed: {len(before) - len(after)}")
@@ -29,4 +29,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as error:
+        raise SystemExit(f"Analysis stopped: {error}")
