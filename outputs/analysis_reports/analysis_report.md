@@ -37,11 +37,26 @@ The call is the same, but each class returns a different result. This is the pol
    ```
 4. **Matrix multiplication.** `v @ M` has shape (16,595,) @ (16,595 × 4), which gives a vector of 4 numbers: the pair's total sales in each region. The 0 entries cancel every release outside the pair.
    *Example:* for Shooter on X360, `v` marks 203 releases and `v @ M` = `[174.22, 76.59, 3.10, 24.53]`.
-5. **Self-check.** The code asserts that the matrix results equal pandas `groupby(["Genre", "Platform"]).sum()` and that the sales matrix has no missing values. Both checks pass.
+5. **Self-check.** The code asserts that the matrix results equal pandas `groupby(["Genre", "Platform"]).sum()` and validates that the input has the required columns, usable group labels, and finite, nonnegative numeric sales. Empty data and invalid inputs produce explanatory messages.
 
 ---
 
 ## 2. Results
+
+### Derived attribute: top-selling region per release
+
+`add_top_region(data)` adds `Top_Region` to an analysis copy, leaving the cleaned CSV unchanged. It compares the four regional sales values for each release. Equal positive maxima are labelled `Tie`; four zeros are labelled `No recorded sales`. Ties refer to the recorded, rounded values. `Other` combines markets outside North America, Europe, and Japan.
+
+| Top region | Releases |
+|---|---:|
+| North America | 9,786 |
+| Japan | 4,027 |
+| Europe | 2,363 |
+| Tie | 342 |
+| Other | 76 |
+| No recorded sales | 1 |
+
+These counts total 16,595 releases. They show how often a region leads for an individual release, complementing the sales-volume totals below. They are not counts of unique game titles across platforms or measures of profitability.
 
 ### Sales by region (NumPy)
 
@@ -63,7 +78,7 @@ North America accounts for about half of all sales (49%). Europe accounts for 27
 | Japan | Role-Playing on DS | 54.55 |
 | Other | Action on PS2 | 47.64 |
 
-Each region has a different winner. North America favours shooters on Xbox, Europe and the rest of the world favour action games on PlayStation, and Japan favours role-playing games on a Nintendo handheld.
+Each region has a different winning genre–platform pair in this dataset. These historical totals describe the recorded releases; they do not by themselves establish current consumer preferences.
 
 ### Q2 — Which genre had the highest total global sales? Did it also have the highest average per release?
 
@@ -84,7 +99,7 @@ Each region has a different winner. North America favours shooters on Xbox, Euro
 
 **Answer:** Action had the highest total global sales (1,751.18M), but it did **not** have the highest average per release. Action ranks only 7th of 12 by average. Platform games have the highest average (0.94M per release), followed by Shooter (0.79M).
 
-Action's high total comes from the large number of Action releases, not from strong sales per game.
+Action has the highest total but ranks seventh by average sales per release. Total sales reflect both the number of releases and their average sales; the total alone does not establish stronger performance per release.
 
 ### Q3 — For the same genre on the same platform, how did sales compare across North America, Europe and Japan?
 
@@ -112,10 +127,10 @@ Pairs where North America is **not** the leading region (among the 101 pairs wit
 
 **Findings:**
 
-- North America leads in most pairs.
-- **Xbox 360 games barely sell in Japan.** Shooter on X360 and Action on X360 each earn about 1% of their NA+EU+JP sales there.
-- **Japan prefers role-playing games on Nintendo and Sony handhelds.** 27% of Japan's sales are Role-Playing, compared with about 8% in North America and Europe.
-- **Europe is strongest on newer PlayStation consoles (PS4) and PC**, where it often beats North America.
+- North America leads in all ten pairs shown in the table above.
+- Shooter on X360 and Action on X360 each recorded about 1% of their combined NA+EU+JP unit sales in Japan.
+- Role-Playing on DS, 3DS, and PSP recorded higher sales in Japan than in North America or Europe in the examples above. This describes sales in the dataset rather than proving a general preference.
+- Europe recorded higher sales than North America for the examples Action on PS4, Racing on PS3, and Simulation on PC. This does not apply to every genre on these platforms.
 
 ---
 
@@ -139,22 +154,22 @@ Member 1 took 3 records out of the cleaned data:
 - **Q2:** Action is still highest by total and Platform is still highest by average. Every genre's rank is the same.
 - Only Platform, Sports and Shooter changed, each by 0.48M or less (under 0.01% of total sales).
 
-The cleaning removed duplicates without changing any finding, so the results are reliable.
+The Q1 winners and Q2 genre rankings remained unchanged after the applied cleaning decisions. This supports their stability under these changes, but does not independently verify the source estimates or remove coverage limitations.
 
 ---
 
 ## 4. Recommendations for the marketing team
 
-- **North America:** shooters and action games on Xbox and PlayStation sell the most. Target this market first for those genres.
-- **Europe:** action, racing and shooter games on PlayStation and PC. On PS4 and PC, Europe often outsells North America.
-- **Japan:** role-playing games on Nintendo and Sony handhelds. Xbox titles are not worth localising for Japan.
-- **Genre choice:** Platform and Shooter games sell the most per release. Action sells the most in total but faces heavy competition from a large number of releases.
+- **North America:** the marketing team could investigate this market for similar shooter releases, using Shooter on X360 as a historical comparison. Check current platform demand before committing a budget.
+- **Europe:** the marketing team could examine the strong European results for Action on PS3 and the other examples above when choosing comparable releases for market research.
+- **Japan:** investigate the market for similar role-playing releases, informed by the DS, 3DS, and PSP examples. Low recorded sales for the examined Xbox 360 pairs do not establish whether localisation would be profitable; current demand and localisation costs are also needed.
+- **Genre choice:** compare both total and average sales. Platform and Shooter have the highest averages in this dataset, while Action has the highest total. These measures alone do not establish competition intensity or predict a new release’s sales.
 
 ## 5. Limitations
 
 - Sales are VGChartz estimates up to about 2016, so newer platforms (PS4, Xbox One) have incomplete histories.
 - The dataset only includes games with at least about 0.01M in sales.
-- 269 releases have no Year and 57 have no Publisher. This analysis uses neither column, so the results are unaffected.
+- 269 releases have no Year and 57 have no Publisher. They remain included because Q1–Q3 use Genre, Platform, and sales. Their missing metadata limits time-based or publisher-based interpretation.
 
 ## How to run
 
