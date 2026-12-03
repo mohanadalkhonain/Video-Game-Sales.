@@ -1,6 +1,8 @@
-# Video Game Sales — Data Cleaning
+# Video Game Sales
 
-Data cleaning component of the video game sales analysis: it loads the raw
+## Data cleaning
+
+The data cleaning workflow loads the raw
 dataset, applies the approved cleaning decisions, and produces a cleaned CSV
 suitable for the Pandas/NumPy analysis and the Matplotlib/Seaborn
 visualizations.
@@ -98,3 +100,54 @@ Notes on the cleaned dataset:
   record-level explanations, sales reconciliation, limitations.
 - `outputs/cleaning_reports/records_requiring_review.csv` — quarantined
   record kept for human review.
+
+## Data analysis (Member 2)
+
+- `src/analysis.py`: the `SalesAnalysis` base class and its `GenreSummary` and `RegionalComparison` subclasses (pandas + NumPy).
+- `run_analysis.py`: answers Q1–Q3 on `data/processed/vgsales_cleaned.csv`.
+- `compare_before_after.py`: compares the results on the raw and the cleaned data.
+- `outputs/analysis_reports/analysis_report.md`: results and findings.
+- `outputs/analysis_reports/work_log.md`: a step-by-step record of how the analysis was built.
+
+```bash
+pip install pandas numpy
+python run_analysis.py
+python compare_before_after.py
+```
+
+The merged project uses the latest cleaned CSV from the data-cleaning
+branch, including removal of the U+200B hidden character. The analysis
+reads this shared file; it does not generate or overwrite cleaned data.
+Missing Year and Publisher values remain in the dataset because Q1-Q3
+only use Genre, Platform and the sales columns.
+
+Run these commands from the project root after changing the raw data or
+cleaning rules, so the analysis uses regenerated cleaning outputs:
+
+```bash
+python main.py
+python run_analysis.py
+python compare_before_after.py
+```
+
+## Using the analysis for visualization
+
+Use the same cleaned CSV and the existing analysis classes:
+
+```python
+import pandas as pd
+from src.analysis import CLEANED_DATA_PATH, GenreSummary, RegionalComparison
+
+data = pd.read_csv(CLEANED_DATA_PATH, dtype={"Year": "Int64"})
+genre_summary = GenreSummary().run(data)
+regional = RegionalComparison()
+best_pairs = regional.run(data)
+region_stats = regional.region_stats
+pair_sales = regional.pair_sales
+```
+
+`genre_summary` contains total and average global sales by genre.
+`best_pairs` contains the winning genre-platform pair in each region.
+`region_stats` contains regional totals and averages, and `pair_sales`
+contains the four regional sales totals for every genre-platform pair.
+All sales values are in millions of copies.
