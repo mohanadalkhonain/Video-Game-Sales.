@@ -1,10 +1,14 @@
 import pandas as pd
 
-from src.analysis import CLEANED_DATA_PATH, GenreSummary, RegionalComparison
+from src.analysis import load_analysis_data, CLEANED_DATA_PATH, GenreSummary, RegionalComparison, add_top_region
 
 
 def main():
-    data = pd.read_csv(CLEANED_DATA_PATH, dtype={"Year": "Int64"})
+    data = load_analysis_data(CLEANED_DATA_PATH)
+    data = add_top_region(data)
+
+    print("\n=== Number of releases by top-selling region ===")
+    print(data["Top_Region"].value_counts().to_string())
 
     # polymorphism: same run(data) call, different behaviour per class
     for obj in [GenreSummary(), RegionalComparison()]:
@@ -29,4 +33,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as error:
+        raise SystemExit(f"Analysis stopped: {error}")
