@@ -24,9 +24,10 @@ def plot_results(data, output_dir=FIGURES_DIR, show=True):
     genre_summary = GenreSummary().run(data)
     regional = RegionalComparison()
     winners = regional.run(data)
-    global_pairs = data.groupby(["Genre", "Platform"])["Global_Sales"].sum()
-    top_pairs = global_pairs.sort_values(ascending=False).head(5).index
-    heatmap_data = regional.pair_sales.loc[top_pairs, REGIONS[:3]].copy()
+    # Match Q3 in run_analysis.py: top ten by combined NA + EU + JP sales.
+    q3 = regional.pair_sales[REGIONS[:3]]
+    top_pairs = q3.sum(axis=1).nlargest(10).index
+    heatmap_data = q3.loc[top_pairs].copy()
     heatmap_data.columns = REGION_NAMES[:3]
     heatmap_data.index = [f"{genre} — {platform}" for genre, platform in top_pairs]
 
@@ -76,18 +77,18 @@ def plot_results(data, output_dir=FIGURES_DIR, show=True):
     fig.tight_layout(rect=[0, 0.05, 1, 0.95])
     figures.append((fig, "02_genre_total_and_average.png"))
 
-    # Figure 3: rank globally, then compare the three requested regions.
-    fig, ax = plt.subplots(figsize=(10, 6))
+    # Figure 3: use the same ten pairs and order as the Q3 analysis table.
+    fig, ax = plt.subplots(figsize=(11, 8))
     sns.heatmap(heatmap_data, annot=True, fmt=".2f", cmap="YlGnBu",
                 linewidths=1, linecolor="white", vmin=0,
                 cbar_kws={"label": "Sales (millions of copies)"}, ax=ax)
-    ax.set_title("Regional Sales of the Top 5 Genre–Platform Pairs Worldwide", pad=15)
+    ax.set_title("Regional Sales of the Top 10 Genre–Platform Pairs\nRanked by combined North America + Europe + Japan sales", pad=15)
     ax.set(xlabel="Region", ylabel="Genre — Platform")
     ax.set_yticklabels(ax.get_yticklabels(), rotation=0)
     fig.tight_layout()
-    figures.append((fig, "03_top5_regional_heatmap.png"))
+    figures.append((fig, "03_top10_regional_heatmap.png"))
 
-    # Figure 4: winners are selected from all pairs, not just the top five.
+    # Figure 4: winners are selected from all pairs, not just the selected top ten.
     fig, ax = plt.subplots(figsize=(11, 7))
     bars = ax.bar(REGION_NAMES, winners.loc[REGIONS, "sales"].to_numpy(),
                   color=["#2A9D8F", "#457B9D", "#E9C46A", "#E76F51"], width=0.6)
