@@ -151,3 +151,76 @@ pair_sales = regional.pair_sales
 `region_stats` contains regional totals and averages, and `pair_sales`
 contains the four regional sales totals for every genre-platform pair.
 All sales values are in millions of copies.
+
+## Data visualization
+
+`src/visualization.py` provides `plot_results(data, output_dir, show)` and creates
+four figures with Matplotlib and Seaborn. It reads the existing cleaned CSV,
+uses `GenreSummary` and `RegionalComparison` for the analysis results, and saves
+300-DPI PNG images in `outputs/figures/`. It never changes the input CSV.
+
+### Setup and run
+
+From the project root:
+
+```bash
+python -m pip install -r requirements.txt
+python src/visualization.py
+```
+
+In PyCharm, select the project's Python interpreter, install the requirements,
+then right-click `src/visualization.py` and select **Run**. Data and output paths
+are relative to the script location, so the working directory does not matter.
+The four images are saved before the plot windows are displayed. Re-running
+replaces those four generated images.
+
+To use the plotting function from a notebook without opening windows:
+
+```python
+from src.analysis import CLEANED_DATA_PATH, load_analysis_data
+from src.visualization import plot_results
+
+data = load_analysis_data(CLEANED_DATA_PATH)
+paths = plot_results(data, show=False)
+```
+
+| Figure | Purpose |
+| --- | --- |
+| [Global sales histogram](outputs/figures/01_global_sales_histogram.png) | Exploratory distribution of game sales; supports interpretation of averages |
+| [Genre totals and averages](outputs/figures/02_genre_total_and_average.png) | Q2: compare total and average global sales by genre |
+| [Top-five regional heatmap](outputs/figures/03_top5_regional_heatmap.png) | Q3: compare the same genre–platform pairs across North America, Europe and Japan |
+| [Regional winners](outputs/figures/04_regional_winners.png) | Q1: identify the best-selling genre–platform pair in each region |
+
+One row is one game on one platform, not one unique title across all platforms.
+All sales are in millions of copies. The histogram shows 0–5 million using
+0.5-million bins; its note explicitly counts rows above this display range.
+Bins include their left boundary and exclude their right boundary, except the
+last bin which includes 5. The heatmap selects five pairs using `Global_Sales`,
+not only the sum of the three displayed regions. The final chart searches all
+pairs independently in each region, including Other (the remaining regions).
+The analysis selects the first maximum if pairs tie; the current data have
+unique regional winners.
+
+### Figure interpretations
+
+**1. Global sales histogram.** Of 16,595 game-platform records, 12,577 sold less
+than 0.5 million copies, showing a strongly right-skewed distribution. A further
+205 records sold more than 5 million and are excluded only from this figure's
+display range, as stated below the chart; they remain in all other calculations.
+
+**2. Genre totals and averages.** Action has the largest total global sales,
+about 1,751.18 million copies, but Platform has the highest average, about 0.94
+million per game-platform record. The genre leading in total sales therefore
+differs from the genre leading in average sales.
+
+**3. Regional heatmap.** Among the five best-selling genre–platform pairs
+worldwide, every pair has higher sales in North America than in Europe or
+Japan; Shooter–X360 has 174.22, 76.59 and 3.10 million respectively. This
+comparison describes the selected global top five, not all pairs or each
+region's individual top five.
+
+**4. Regional winners.** The leading pairs are Shooter–X360 in North America
+(174.22 million), Action–PS3 in Europe (110.62 million), Role-Playing–DS in Japan
+(54.55 million), and Action–PS2 in Other regions (47.64 million). These historical
+results show that the leading genre–platform combination varies by market;
+they do not establish demand for a future release.
