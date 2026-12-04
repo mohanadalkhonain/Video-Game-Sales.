@@ -188,15 +188,15 @@ paths = plot_results(data, show=False)
 | --- | --- |
 | [Global sales histogram](outputs/figures/01_global_sales_histogram.png) | Exploratory distribution of game sales; supports interpretation of averages |
 | [Genre totals and averages](outputs/figures/02_genre_total_and_average.png) | Q2: compare total and average global sales by genre |
-| [Top-five regional heatmap](outputs/figures/03_top5_regional_heatmap.png) | Q3: compare the same genre–platform pairs across North America, Europe and Japan |
+| [Top-ten regional heatmap](outputs/figures/03_top10_regional_heatmap.png) | Q3: compare the same genre–platform pairs across North America, Europe and Japan |
 | [Regional winners](outputs/figures/04_regional_winners.png) | Q1: identify the best-selling genre–platform pair in each region |
 
 One row is one game on one platform, not one unique title across all platforms.
 All sales are in millions of copies. The histogram shows 0–5 million using
 0.5-million bins; its note explicitly counts rows above this display range.
 Bins include their left boundary and exclude their right boundary, except the
-last bin which includes 5. The heatmap selects five pairs using `Global_Sales`,
-not only the sum of the three displayed regions. The final chart searches all
+last bin which includes 5. The heatmap selects ten pairs by combined `NA_Sales + EU_Sales + JP_Sales`,
+using the same pairs and order as the Q3 table in `run_analysis.py`. The final chart searches all
 pairs independently in each region, including Other (the remaining regions).
 The analysis selects the first maximum if pairs tie; the current data have
 unique regional winners.
@@ -213,11 +213,11 @@ about 1,751.18 million copies, but Platform has the highest average, about 0.94
 million per game-platform record. The genre leading in total sales therefore
 differs from the genre leading in average sales.
 
-**3. Regional heatmap.** Among the five best-selling genre–platform pairs
-worldwide, every pair has higher sales in North America than in Europe or
-Japan; Shooter–X360 has 174.22, 76.59 and 3.10 million respectively. This
-comparison describes the selected global top five, not all pairs or each
-region's individual top five.
+**3. Regional heatmap.** Among the ten leading genre–platform pairs ranked by
+combined North America, Europe and Japan sales, every pair has higher sales in
+North America than in Europe or Japan. Shooter–X360 has 174.22, 76.59 and 3.10
+million respectively. The selection and row order match the Q3 analysis table;
+these are the combined top ten, not each region's individual top ten.
 
 **4. Regional winners.** The leading pairs are Shooter–X360 in North America
 (174.22 million), Action–PS3 in Europe (110.62 million), Role-Playing–DS in Japan
