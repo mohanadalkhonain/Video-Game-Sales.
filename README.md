@@ -224,3 +224,18 @@ region's individual top five.
 (54.55 million), and Action–PS2 in Other regions (47.64 million). These historical
 results show that the leading genre–platform combination varies by market;
 they do not establish demand for a future release.
+
+## End-to-end notebook
+
+Open `analysis.ipynb` in the project root with Jupyter or PyCharm, select the
+project Python kernel, then use **Restart Kernel and Run All**. Install dependencies
+first with `python -m pip install -r requirements.txt`.
+
+The notebook runs the existing cleaning workflow, demonstrates polymorphism,
+shows the derived `Top_Region` summary and Q1–Q3 results, embeds all four figures
+with interpretations, and writes `summary_results.csv` in the project root.
+The CSV contains the four regional winners, total/average sales for every genre,
+and all genre–platform pairs across North America, Europe and Japan.
+Sales values are in millions of copies; `All` identifies an aggregated dimension.
+Running all cells regenerates the cleaned CSV, cleaning reports, figures and
+summary CSV, while preserving the original input CSV.
