@@ -11,3 +11,10 @@ This record describes each member's implementation responsibilities in the Video
 ## How the components work together
 
 The cleaning stage supplies a shared cleaned dataset. The analysis stage calculates the summaries, and the visualization stage uses the cleaned data and analysis results to present the findings. This organization keeps each member's implementation role clear while connecting the three stages into one project.
+## Reviewed work
+Each team member reviewed their own implemented component, as confirmed by the team.
+| Team member | Reviewed work |
+| --- | --- |
+| أحمد طريش | Reviewed his data-cleaning code, cleaning decisions, cleaned dataset, and cleaning documentation. |
+| منصور الهمام | Reviewed his data-analysis code, pandas and NumPy calculations, regional comparisons, and summary results. |
+| مهند الخنين | Reviewed his visualization code, the four figures, their labels and units, and the explanations of the findings. |
