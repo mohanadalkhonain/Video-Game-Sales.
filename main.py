@@ -1,4 +1,4 @@
-
+from pathlib import Path
 
 import pandas as pd
 
@@ -58,6 +58,9 @@ def main():
     snapshot = snapshot_output_files(OUTPUT_PATHS)
 
     try:
+        for output_path in OUTPUT_PATHS:
+            Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+
         print("\nSaving outputs (previous outputs were snapshotted)...")
         save_cleaned_data(cleaned_df)
         save_review_records(review_records)

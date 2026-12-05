@@ -61,7 +61,8 @@ file is missing, and never overwrites the raw file.
      inherited from the Kaggle source. Only U+200B is removed — every other
      Unicode character and all other text is preserved exactly.
 3. Validate in memory before writing anything.
-4. Snapshot the current outputs in memory, then save the cleaned CSV, the
+4. Snapshot the current outputs in memory, create any missing output directories,
+   then save the cleaned CSV, the
    quarantined record and the full before/after cleaning report.
 5. Reload the saved files and verify their actual contents (rows, columns,
    Rank, sales values, missing Years, Int64 load, quarantined record vs the
@@ -70,6 +71,11 @@ file is missing, and never overwrites the raw file.
 
 Final numbers: **16,598 raw → 16,595 cleaned** (2 removed, 1 quarantined).
 Full details in `outputs/cleaning_reports/cleaning_report.md`.
+
+Running `python main.py` also works if `data/processed/` or
+`outputs/cleaning_reports/` has been deleted: it recreates the missing directories
+and writes the cleaned CSV and cleaning reports after validation succeeds.
+The original input `data/raw/vgsales.csv` must still be present.
 
 ## Loading the cleaned dataset
 
