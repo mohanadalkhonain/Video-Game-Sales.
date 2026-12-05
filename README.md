@@ -251,3 +251,21 @@ Sales values are in millions of copies; derived counts use `game-platform record
 `All` identifies an aggregated dimension.
 Running all cells regenerates the cleaned CSV, cleaning reports, figures and
 summary CSV, while preserving the original input CSV.
+
+## Verified environment
+
+The extracted ZIP was checked by running the cleaning and analysis workflows
+with the following Python and scientific-package versions:
+
+| Component | Version |
+| --- | --- |
+| Python | 3.12.16 |
+| pandas | 2.2.3 |
+| numpy | 2.3.5 |
+| matplotlib | 3.10.8 |
+| seaborn | 0.13.2 |
+
+Open the notebook in PyCharm or Jupyter using the project Python environment
+as its kernel. Install the packages in `requirements.txt`, including `jupyter`
+and `ipykernel` for notebook support. The versions above record the tested
+workflow environment; other compatible versions may also work.
