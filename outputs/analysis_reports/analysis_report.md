@@ -1,6 +1,6 @@
 # Video Game Sales — Data Analysis Report (Member 2)
 
-**Dataset:** `data/processed/vgsales_cleaned.csv` (16,595 releases, cleaned by Member 1)
+**Dataset:** `data/processed/vgsales_cleaned.csv` (16,595 releases, 12 columns including the saved `Top_Region`)
 **Code:** `src/analysis.py`, `run_analysis.py`, `compare_before_after.py` (step-by-step history in `outputs/analysis_reports/work_log.md`)
 **Tools:** pandas, NumPy
 
@@ -45,7 +45,7 @@ The call is the same, but each class returns a different result. This is the pol
 
 ### Derived attribute: top-selling region per release
 
-`add_top_region(data)` adds `Top_Region` to an analysis copy, leaving the cleaned CSV unchanged. It compares the four regional sales values for each release. Equal positive maxima are labelled `Tie`; four zeros are labelled `No recorded sales`. Ties refer to the recorded, rounded values. `Other` combines markets outside North America, Europe, and Japan.
+The cleaning workflow calls the shared `add_top_region(data)` function in `src/data_features.py` before saving. `Top_Region` is stored as the 12th column in `vgsales_cleaned.csv`; the notebook and analysis script read that saved column directly. It compares the four regional sales values for each release. Equal positive maxima are labelled `Tie`; four zeros are labelled `No recorded sales`. The notebook also exports its six category counts to `summary_results.csv` as `Derived` rows (`top_region_count`, measured in game-platform records). Ties refer to the recorded, rounded values. `Other` combines markets outside North America, Europe, and Japan.
 
 | Top region | Releases |
 |---|---:|

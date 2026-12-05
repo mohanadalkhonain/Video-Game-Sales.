@@ -28,6 +28,7 @@ video_game_sales_project/
 │   └── processed/              # vgsales_cleaned.csv (16,595 rows)
 ├── outputs/cleaning_reports/   # Audit, cleaning report, review records
 ├── src/data_cleaning.py        # Reusable Pandas cleaning functions
+├── src/data_features.py        # Shared validation and Top_Region derivation
 ├── notebooks/                  # Stage A audit scripts (read-only checks)
 ├── main.py                     # Runs the whole cleaning workflow
 └── README.md
@@ -52,6 +53,9 @@ file is missing, and never overwrites the raw file.
      Rank 15000 in every field except Rank.
    - Convert `Year` to nullable `Int64`, preserving missing values.
    - Validate all sales columns; genuine zeros stay zeros.
+   - Create `Top_Region` before saving the cleaned CSV: the region with the
+     largest sales, `Tie` for equal positive maxima, or `No recorded sales`
+     when all four regional sales values are zero.
    - Remove U+200B ZERO WIDTH SPACE from text columns (approved rule):
      one invisible character was found at the end of Rank 11595's Name,
      inherited from the Kaggle source. Only U+200B is removed — every other
@@ -82,7 +86,12 @@ df = pd.read_csv(
 
 Notes on the cleaned dataset:
 
-- Column names and case are unchanged (11 columns); nothing was aggregated.
+- The cleaned CSV has **12 columns**: the 11 original columns in their original
+  order, followed by the derived `Top_Region` column. Nothing was aggregated.
+- `Top_Region` is saved for every row and read directly by the notebook and
+  `run_analysis.py`. Counts: North America 9,786; Japan 4,027; Europe 2,363;
+  Other 76; Tie 342; No recorded sales 1. Its values are checked before saving
+  and again after reloading the CSV. The raw CSV remains at 11 columns.
 - Missing `Year` (269 rows) and missing `Publisher` (57 rows) are preserved
   as missing — never filled or zeroed.
 - Four records dated 2017/2020 are retained with their source-provided Year
@@ -119,7 +128,8 @@ The merged project uses the latest cleaned CSV from the data-cleaning
 branch, including removal of the U+200B hidden character. The analysis
 reads this shared file; it does not generate or overwrite cleaned data.
 Missing Year and Publisher values remain in the dataset because Q1-Q3
-only use Genre, Platform and the sales columns.
+use Genre, Platform and the sales columns. The derived-region summary uses
+the saved `Top_Region` column.
 
 Run these commands from the project root after changing the raw data or
 cleaning rules, so the analysis uses regenerated cleaning outputs:
@@ -232,10 +242,12 @@ project Python kernel, then use **Restart Kernel and Run All**. Install dependen
 first with `python -m pip install -r requirements.txt`.
 
 The notebook runs the existing cleaning workflow, demonstrates polymorphism,
-shows the derived `Top_Region` summary and Q1–Q3 results, embeds all four figures
+reads the saved `Top_Region` column, shows its summary and Q1–Q3 results, embeds all four figures
 with interpretations, and writes `summary_results.csv` in the project root.
 The CSV contains the four regional winners, total/average sales for every genre,
-and all genre–platform pairs across North America, Europe and Japan.
-Sales values are in millions of copies; `All` identifies an aggregated dimension.
+all genre–platform pairs across North America, Europe and Japan, and six
+`Derived` rows summarizing `Top_Region` with metric `top_region_count`.
+Sales values are in millions of copies; derived counts use `game-platform records`.
+`All` identifies an aggregated dimension.
 Running all cells regenerates the cleaned CSV, cleaning reports, figures and
 summary CSV, while preserving the original input CSV.

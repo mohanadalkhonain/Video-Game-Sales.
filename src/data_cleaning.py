@@ -1,5 +1,7 @@
 import pandas as pd
 
+from .data_features import add_top_region
+
 # Data cleaning constants.
 RAW_DATA_PATH = "data/raw/vgsales.csv"
 CLEANED_DATA_PATH = "data/processed/vgsales_cleaned.csv"
@@ -297,6 +299,17 @@ def clean_data(df):
         "reason": f"no rewrites applied; findings: {categorical_findings}",
     })
 
+    cleaned_df = add_top_region(cleaned_df)
+    action_log.append({
+        "rank": "all",
+        "action": "created Top_Region in cleaned data",
+        "reason": (
+            "largest of the four regional sales values; equal positive maxima "
+            "are Tie and four zeros are No recorded sales. Saved as the 12th "
+            "column in vgsales_cleaned.csv; original sales values are preserved."
+        ),
+    })
+
     return cleaned_df, review_records, action_log
 
 
@@ -404,6 +417,7 @@ def write_cleaning_report(
     lines.append("| Metric | Before (raw) | After (cleaned) |")
     lines.append("|---|---|---|")
     lines.append(f"| Row count | {comparison['rows']['before']} | {comparison['rows']['after']} |")
+    lines.append(f"| Column count | {len(before_stats['columns'])} | {len(after_stats['columns'])} (includes Top_Region) |")
     lines.append(f"| Exact duplicate rows | {comparison['exact_duplicate_rows']['before']} | {comparison['exact_duplicate_rows']['after']} |")
     lines.append(
         f"| Duplicate Name+Platform combinations | {comparison['duplicate_name_platform_combinations']['before']} "
@@ -424,6 +438,17 @@ def write_cleaning_report(
         moved = values["before"] != values["after"]
         note = why_move.get(column, "-") if moved else "unchanged"
         lines.append(f"| {column} | {values['before']} | {values['after']} | {note} |")
+    lines.append(f"| Top_Region | not present | {after_stats['missing_counts']['Top_Region']} | derived from regional sales |")
+    lines.extend([
+        "", "### Derived attribute saved in the cleaned CSV", "",
+        "`Top_Region` is the 12th column in `vgsales_cleaned.csv`. It identifies "
+        "the largest regional sales value per game-platform record. Equal positive "
+        "maxima are `Tie`; four zeros are `No recorded sales`. The original 11 "
+        "columns keep their names and order. The raw CSV and review records are not enriched.",
+        "", "| Top_Region | Game-platform records |", "|---|---|",
+    ])
+    for region, count in cleaned_df["Top_Region"].value_counts().items():
+        lines.append(f"| {region} | {count} |")
     lines.append("")
     lines.append("## 2. Record-level explanation of every affected row")
     lines.append("")
@@ -511,7 +536,7 @@ def write_cleaning_report(
         zwsp_after = zwsp_before.replace(ZERO_WIDTH_SPACE, "")
         fields_except_one_match = dataframes_match(
             original_df.loc[original_df["Rank"] == rank_value].drop(columns=[zwsp_column]),
-            cleaned_df.loc[cleaned_df["Rank"] == rank_value].drop(columns=[zwsp_column]),
+            cleaned_df.loc[cleaned_df["Rank"] == rank_value, original_df.columns].drop(columns=[zwsp_column]),
         )
         lines.append(
             f"### Cleaned in place (record kept) - Rank {rank_value} "
@@ -539,8 +564,8 @@ def write_cleaning_report(
         lines.append(f"- `{zwsp_column}` before (repr view): `{ascii(zwsp_before)}`")
         lines.append(f"- `{zwsp_column}` after  (repr view): `{ascii(zwsp_after)}`")
         lines.append(
-            "- **All other fields of this record are unchanged** from the "
-            "raw data."
+            "- **All other original fields of this record are unchanged** from the "
+            "raw data; Top_Region is an additional derived field."
             if fields_except_one_match else
             "- **Note:** other fields of this record also differ from the "
             "raw data because of the Year dtype conversion."
@@ -602,7 +627,7 @@ def write_cleaning_report(
 
 
 def validate_outputs(original_df, cleaned_df, review_df):
-    """Run the validation checklist (12 checks); returns (passed, reconciliation, checks)."""
+    """Run the validation checklist; returns (passed, reconciliation, checks)."""
     checks = []
 
     def record_check(description, passed, detail=""):
@@ -650,9 +675,16 @@ def validate_outputs(original_df, cleaned_df, review_df):
     )
 
     record_check(
-        "All 11 original columns preserved in cleaned data",
-        list(cleaned_df.columns) == list(original_df.columns),
+        "All original columns preserved in order, followed by Top_Region",
+        list(cleaned_df.columns) == list(original_df.columns) + ["Top_Region"],
         ", ".join(cleaned_df.columns)
+    )
+    expected_top_region = add_top_region(cleaned_df)["Top_Region"]
+    record_check(
+        "Top_Region exists, has no missing values, and matches regional sales",
+        "Top_Region" in cleaned_df.columns
+        and cleaned_df["Top_Region"].notna().all()
+        and cleaned_df["Top_Region"].equals(expected_top_region),
     )
 
     year_missing_cleaned = int(cleaned_df["Year"].isna().sum())
@@ -801,6 +833,10 @@ def verify_saved_output_files(
             )
         if not dataframes_match(reloaded_cleaned, cleaned_df):
             problems.append("cleaned CSV does not reproduce the cleaned data in memory")
+        if ("Top_Region" not in reloaded_cleaned.columns
+                or not reloaded_cleaned["Top_Region"].equals(
+                    add_top_region(reloaded_cleaned)["Top_Region"])):
+            problems.append("saved Top_Region does not match the regional sales values")
     except Exception as section_error:
         raise ValueError(
             f"cleaned CSV ({cleaned_path}) is not a valid "
@@ -828,7 +864,7 @@ def verify_saved_output_files(
         f"{len(reloaded_cleaned.columns)} columns (column order intact), "
         f"Rank values match, all 5 sales columns match, "
         f"missing Year = {int(reloaded_cleaned['Year'].isna().sum())}, "
-        f"Int64 load successful"
+        f"Int64 load successful, Top_Region values verified"
     )
     print(
         f"Review CSV verified: every field matches the in-memory record "

@@ -906,3 +906,9 @@ Q3,Puzzle,PS4,JP_Sales,pair_sales,0.0,million copies
 Q3,Sports,NG,NA_Sales,pair_sales,0.0,million copies
 Q3,Sports,NG,EU_Sales,pair_sales,0.0,million copies
 Q3,Sports,NG,JP_Sales,pair_sales,0.02,million copies
+Derived,All,All,North America,top_region_count,9786.0,game-platform records
+Derived,All,All,Japan,top_region_count,4027.0,game-platform records
+Derived,All,All,Europe,top_region_count,2363.0,game-platform records
+Derived,All,All,Tie,top_region_count,342.0,game-platform records
+Derived,All,All,Other,top_region_count,76.0,game-platform records
+Derived,All,All,No recorded sales,top_region_count,1.0,game-platform records

@@ -112,9 +112,9 @@ This step implements the method from the project plan.
 
 - When Member 1 delivered `vgsales_cleaned.csv`, we changed only the file path and removed the temporary `dropna`.
 - Inspected the cleaned file:
-  - same 11 columns and same column names
+  - the 11 original columns and names are preserved; the current export also includes `Top_Region` as column 12
   - 16,595 rows, compared with 16,598 raw
-- Confirmed that the rows still in the cleaned file are identical to the raw rows.
+- Confirmed that surviving sales values match the raw rows; the documented text/type corrections and derived column are tracked separately.
 - Both self-checks still pass.
 
 **What the cleaning changed:**
@@ -191,3 +191,12 @@ pip install pandas numpy
 python run_analysis.py
 python compare_before_after.py
 ```
+
+
+## Update — Persist Top_Region in the cleaned dataset
+
+- The cleaning workflow now creates `Top_Region` before saving `vgsales_cleaned.csv`.
+- The shared helper in `src/data_features.py` uses all four regional sales values; positive ties become `Tie` and four zeros become `No recorded sales`.
+- The raw data retain 11 columns; the cleaned data have 16,595 rows and 12 columns.
+- The notebook and analysis script use the saved column, and `summary_results.csv` includes its six category counts.
+- Validation checks the derived labels before saving and after CSV reload. Sales values, Q1–Q3 results, and the four figures are unaffected by adding this categorical column.

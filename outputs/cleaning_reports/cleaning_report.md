@@ -8,6 +8,7 @@ Outputs: `data/processed/vgsales_cleaned.csv`, `records_requiring_review.csv`.
 | Metric | Before (raw) | After (cleaned) |
 |---|---|---|
 | Row count | 16598 | 16595 |
+| Column count | 11 | 12 (includes Top_Region) |
 | Exact duplicate rows | 0 | 0 |
 | Duplicate Name+Platform combinations | 5 | 2 (remaining pairs are different-year releases of the same title: legitimate) |
 | Year column type | float64 | `Int64` |
@@ -27,6 +28,20 @@ Outputs: `data/processed/vgsales_cleaned.csv`, `records_requiring_review.csv`.
 | JP_Sales | 0 | 0 | unchanged |
 | Other_Sales | 0 | 0 | unchanged |
 | Global_Sales | 0 | 0 | unchanged |
+| Top_Region | not present | 0 | derived from regional sales |
+
+### Derived attribute saved in the cleaned CSV
+
+`Top_Region` is the 12th column in `vgsales_cleaned.csv`. It identifies the largest regional sales value per game-platform record. Equal positive maxima are `Tie`; four zeros are `No recorded sales`. The original 11 columns keep their names and order. The raw CSV and review records are not enriched.
+
+| Top_Region | Game-platform records |
+|---|---|
+| North America | 9786 |
+| Japan | 4027 |
+| Europe | 2363 |
+| Tie | 342 |
+| Other | 76 |
+| No recorded sales | 1 |
 
 ## 2. Record-level explanation of every affected row
 
@@ -96,7 +111,7 @@ Global_Sales                  0.48
 - **Rule applied:** the cleaning workflow now removes U+200B from the text columns via `remove_zero_width_spaces()`. Only U+200B is removed: no other Unicode character, no whitespace strip and no case change - every other character of the text, legitimate Unicode included, is preserved exactly.
 - `Name` before (repr view): `'Boku no Natsuyasumi 3: Hokkoku Hen: Chiisana Boku no Dai Sougen\u200b'`
 - `Name` after  (repr view): `'Boku no Natsuyasumi 3: Hokkoku Hen: Chiisana Boku no Dai Sougen'`
-- **All other fields of this record are unchanged** from the raw data.
+- **All other original fields of this record are unchanged** from the raw data; Top_Region is an additional derived field.
 
 ## 3. Sales reconciliation (before vs after)
 
@@ -119,6 +134,7 @@ Check: raw total = cleaned total + quarantined + removed. A difference of 0.00 p
 - **[converted Year to Int64] Rank all** - Whole-number check passed; missing count unchanged (269 -> 269); pd.NA preserved
 - **[validated sales columns] Rank all** - no negatives, no missing, no text; zeros kept as genuine sales
 - **[checked Genre/Platform/Publisher labels] Rank all** - no rewrites applied; findings: {'Genre': {'unique_values': 12, 'whitespace_issues': 0, 'case_variant_groups': []}, 'Platform': {'unique_values': 31, 'whitespace_issues': 0, 'case_variant_groups': []}, 'Publisher': {'unique_values': 578, 'whitespace_issues': 0, 'case_variant_groups': []}}
+- **[created Top_Region in cleaned data] Rank all** - largest of the four regional sales values; equal positive maxima are Tie and four zeros are No recorded sales. Saved as the 12th column in vgsales_cleaned.csv; original sales values are preserved.
 
 ## 5. Known limitations
 

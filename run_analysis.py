@@ -1,11 +1,12 @@
 import pandas as pd
 
-from src.analysis import load_analysis_data, CLEANED_DATA_PATH, GenreSummary, RegionalComparison, add_top_region
+from src.analysis import load_analysis_data, CLEANED_DATA_PATH, GenreSummary, RegionalComparison
 
 
 def main():
     data = load_analysis_data(CLEANED_DATA_PATH)
-    data = add_top_region(data)
+    if "Top_Region" not in data.columns:
+        raise ValueError("Top_Region is missing from the cleaned CSV. Run main.py first.")
 
     print("\n=== Number of releases by top-selling region ===")
     print(data["Top_Region"].value_counts().to_string())
